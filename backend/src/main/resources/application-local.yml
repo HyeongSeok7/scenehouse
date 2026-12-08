@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: ${LOCAL_DATABASE_URL:jdbc:h2:mem:scenehouse;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1}
+    username: ${LOCAL_DATABASE_USER:sa}
+    password: ${LOCAL_DATABASE_PASSWORD:}
+server:
+  servlet:
+    session:
+      cookie:
+        secure: ${APP_COOKIE_SECURE:false}
+app:
+  demo:
+    guest-enabled: ${APP_DEMO_GUEST:true}
+    operator-enabled: ${APP_DEMO_OPERATOR:true}

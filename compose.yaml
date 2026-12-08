@@ -1,0 +1,43 @@
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: scenehouse
+      POSTGRES_USER: scenehouse
+      POSTGRES_PASSWORD: local-dev-only
+    volumes:
+      - scenehouse-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U scenehouse -d scenehouse]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: jdbc:postgresql://database:5432/scenehouse
+      DATABASE_USER: scenehouse
+      DATABASE_PASSWORD: local-dev-only
+      APP_COOKIE_SECURE: "false"
+      APP_DEMO_GUEST: "true"
+      APP_DEMO_OPERATOR: "true"
+      APP_SEED_CATALOG: "true"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        API_ORIGIN: http://backend:8080
+    environment:
+      API_ORIGIN: http://backend:8080
+    ports:
+      - 127.0.0.1:3000:3000
+    depends_on:
+      - backend
+
+volumes:
+  scenehouse-data:

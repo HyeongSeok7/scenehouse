@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: scenehouse-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/scenehouse}
+    username: ${DATABASE_USER:scenehouse}
+    password: ${DATABASE_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DATABASE_POOL_SIZE:10}
+      minimum-idle: ${DATABASE_MIN_IDLE:1}
+      connection-timeout: 4000
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  mvc:
+    problemdetails:
+      enabled: false
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+  servlet:
+    session:
+      timeout: 30m
+      tracking-modes: cookie
+      cookie:
+        name: SCENEHOUSE_SESSION
+        same-site: lax
+        http-only: true
+        secure: ${APP_COOKIE_SECURE:true}
+        path: /
+  tomcat:
+    max-http-form-post-size: 32KB
+    max-swallow-size: 64KB
+management:
+  health:
+    diskspace:
+      path: ${java.io.tmpdir}
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+app:
+  demo:
+    guest-enabled: ${APP_DEMO_GUEST:false}
+    operator-enabled: ${APP_DEMO_OPERATOR:false}
+  operator:
+    email: ${APP_OPERATOR_EMAIL:}
+    password: ${APP_OPERATOR_PASSWORD:}
+  seed-catalog: ${APP_SEED_CATALOG:true}

@@ -1,0 +1,65 @@
+services:
+  - type: web
+    name: scenehouse-web
+    runtime: node
+    rootDir: frontend
+    plan: starter
+    region: singapore
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci --include=dev --no-audit --no-fund && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 24.21.0
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: API_INTERNAL_HOSTPORT
+        fromService:
+          type: pserv
+          name: scenehouse-api
+          property: hostport
+
+  - type: pserv
+    name: scenehouse-api
+    runtime: docker
+    rootDir: backend
+    plan: starter
+    region: singapore
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: DATABASE_CONNECTION_STRING
+        fromDatabase:
+          name: scenehouse-db
+          property: connectionString
+      - key: DATABASE_USER
+        fromDatabase:
+          name: scenehouse-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: scenehouse-db
+          property: password
+      - key: APP_COOKIE_SECURE
+        value: "true"
+      - key: APP_DEMO_GUEST
+        value: "false"
+      - key: APP_DEMO_OPERATOR
+        value: "false"
+      - key: APP_SEED_CATALOG
+        value: "true"
+      - key: APP_OPERATOR_EMAIL
+        sync: false
+      - key: APP_OPERATOR_PASSWORD
+        sync: false
+
+databases:
+  - name: scenehouse-db
+    databaseName: scenehouse
+    user: scenehouse
+    plan: 0.1c-256mb
+    region: singapore
+    postgresMajorVersion: "17"
+    ipAllowList: []
